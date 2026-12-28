@@ -4,6 +4,8 @@ Basinroom is a local browser studio for comparing how rain moves across two land
 
 [Open Basinroom](https://0xpwnd69-py.github.io/basinroom/) · [Engineering case study](https://0xpwnd69-py.github.io/studies/basinroom/)
 
+![Basinroom running the library courtyard and its planted proposal side by side](docs/workspace.webp)
+
 ## Run an experiment
 
 1. Choose a study site. The courtyard starts with paving in the baseline and a shallow rain garden in the proposal.
