@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shape two landscapes, run the same storm, and see where the water goes. A local browser studio for rainfall experiments.">
+  <meta name="theme-color" content="#171f19">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Basinroom | Landscape and rainfall studio">
+  <meta property="og:description" content="Compare the same storm on two editable landscapes.">
+  <meta property="og:url" content="https://0xpwnd69-py.github.io/basinroom/">
+  <meta property="og:image" content="https://0xpwnd69-py.github.io/assets/field-social.jpg">
+  <link rel="canonical" href="https://0xpwnd69-py.github.io/basinroom/">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <title>Basinroom | Landscape and rainfall studio</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header class="bar">
+    <a class="wordmark" href="./" aria-label="Basinroom home"><img src="./mark.svg" width="30" height="30" alt="">Basinroom</a>
+    <nav aria-label="Resources"><a href="#model">Model guide</a><a href="https://github.com/0xpwnd69-py/basinroom">Source <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main id="workspace">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Landscape and rainfall studio</p>
+        <h1>Compare the same storm.</h1>
+        <p>Shape two versions of a site, run the rain, and see where the water goes.</p>
+      </div>
+      <div class="project-actions" aria-label="Project files">
+        <button id="open" class="secondary" type="button">Open project</button><input id="import" type="file" accept=".json,application/json" hidden>
+        <button id="save" type="button" class="secondary">Save project</button>
+      </div>
+    </section>
+    <noscript><p class="notice">Enable JavaScript to edit terrain and run simulations. You can still read the model guide below.</p></noscript>
+    <div class="workspace">
+      <aside class="panel controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Experiment</h2>
+        <label class="field"><span id="site-label">Study site</span><select id="preset" aria-labelledby="site-label"><option value="court">Library courtyard</option><option value="hillside">Hillside commons</option><option value="yard">Workshop yard</option></select></label>
+        <p id="preset-description" class="hint"></p>
+        <fieldset class="storm">
+          <legend>Shared storm</legend>
+          <label class="field"><span>Intensity <small>mm/h</small></span><input id="rate" type="number" min="0" max="180" step="1" value="72"></label>
+          <label class="field"><span>Rain <small>min</small></span><input id="rain" type="number" min="5" max="90" step="1" value="30"></label>
+          <label class="field"><span>Drawdown <small>min</small></span><input id="drain" type="number" min="0" max="60" step="1" value="30"></label>
+        </fieldset>
+        <div class="editor">
+          <h3>Terrain editor</h3>
+          <label class="field"><span id="editing-label">Editing</span><select id="target" aria-labelledby="editing-label"><option value="proposal">Proposal</option><option value="baseline">Baseline</option></select></label>
+          <label class="field"><span id="tool-label">Tool</span><select id="tool" aria-labelledby="tool-label"><option value="probe">Inspect a cell</option><option value="0">Lay paving</option><option value="1">Plant grass</option><option value="2">Plant rain garden</option><option value="raise">Raise ground</option><option value="lower">Lower ground</option><option value="outlet">Toggle edge outlet</option></select></label>
+          <label class="field"><span>Brush radius <small>cells</small></span><input id="radius" type="range" min="0" max="5" value="1"><output id="radius-value" for="radius">1</output></label>
+          <div class="history"><button id="undo" class="secondary" type="button" disabled>Undo</button><button id="redo" class="secondary" type="button" disabled>Redo</button></div>
+          <button id="match" class="secondary wide" type="button">Copy baseline to proposal</button>
+        </div>
+        <button id="run" type="button" class="primary wide">Run comparison</button>
+        <p id="status" class="hint status" role="status" aria-live="polite"></p>
+      </aside>
+
+      <section class="results" aria-labelledby="comparison-heading">
+        <div class="panel map-panel">
+          <div class="panel-heading">
+            <div><h2 id="comparison-heading">Surface comparison</h2><p class="hint" id="map-instructions">Choose a tool and a landscape. On a focused map, use the arrow keys to move and Space to apply the tool.</p></div>
+            <label class="layer"><span class="screen-reader">Map layer</span><select id="layer"><option value="water">Water depth</option><option value="change">Depth change</option><option value="peak">Peak depth</option><option value="surface">Land cover</option><option value="elevation">Elevation</option></select></label>
+          </div>
+          <div class="maps">
+            <figure class="scene" data-scene="baseline">
+              <figcaption><span class="dot baseline"></span>Baseline<span class="scene-meta" id="baseline-map-area">120 × 80 m</span></figcaption>
+              <canvas id="baseline-map" width="720" height="480" tabindex="0" aria-label="Baseline landscape" aria-describedby="map-instructions cell"></canvas>
+            </figure>
+            <figure class="scene chosen" data-scene="proposal">
+              <figcaption><span class="dot proposal"></span>Proposal<span class="scene-meta" id="proposal-map-area">120 × 80 m</span></figcaption>
+              <canvas id="proposal-map" width="720" height="480" tabindex="0" aria-label="Proposal landscape" aria-describedby="map-instructions cell"></canvas>
+            </figure>
+          </div>
+          <div class="map-foot">
+            <div class="legend" id="legend"><span>Water depth</span><i class="legend-water" aria-hidden="true"></i><span>Shallow to deep</span><span><i class="dot outlet"></i>Outlet</span></div>
+            <p id="cell" class="hint" aria-live="polite"></p>
+          </div>
+          <div class="timeline">
+            <button id="play" type="button" class="secondary" disabled>Play</button>
+            <label class="scrub"><span class="screen-reader">Elapsed simulation time</span><input id="time" type="range" min="0" max="60" value="30" disabled></label>
+            <output id="minute" for="time">30 min</output>
+          </div>
+        </div>
+
+        <section class="panel report" aria-labelledby="report-title">
+          <div class="panel-heading"><div><h2 id="report-title">Water balance</h2><p class="hint">Volumes at the selected minute. Outflow is cumulative.</p></div><div class="downloads"><button id="csv" class="secondary" type="button" disabled>CSV</button><button id="plate" class="secondary" type="button" disabled>Map image</button></div></div>
+          <table class="balance">
+            <thead><tr><th scope="col">Measure</th><th scope="col">Baseline</th><th scope="col">Proposal</th><th scope="col">Change</th></tr></thead>
+            <tbody id="balance"><tr><td colspan="4">Run a comparison to see the water balance.</td></tr></tbody>
+          </table>
+        </section>
+        <section class="panel graph" aria-labelledby="graph-title">
+          <div class="panel-heading"><div><h2 id="graph-title">Outlet flow</h2><p class="hint" id="chart-note">Average litres per second in each minute.</p></div><div class="legend"><span><i class="dot baseline"></i>Baseline</span><span><i class="dot proposal"></i>Proposal</span></div></div>
+          <canvas id="chart" width="1000" height="210" aria-label="Outlet flow over time" aria-describedby="chart-note"></canvas>
+          <p class="hint chart-foot">Time in minutes · Flow in L/s</p>
+        </section>
+      </section>
+    </div>
+    <section id="model" class="model">
+      <h2>Read the model</h2>
+      <div><h3>Ground and water</h3><p>The 120 × 80 m landscape uses 2 m cells. Rain falls uniformly. Water moves between neighbours according to their water-surface heights, and leaves through the edge cells marked as outlets.</p></div>
+      <div><h3>Soil and limits</h3><p>Grass and rain gardens absorb water up to an illustrative rate and capacity. Paving absorbs none. The model omits pipes, groundwater, evaporation, and calibrated soil data. Use it for exploration and teaching, not site design or flood forecasts.</p></div>
+      <div><h3>Repeat an experiment</h3><p>Save the project to share both landscapes and the storm. CSV includes a minute-by-minute ledger. Files and computations stay in the browser.</p></div>
+    </section>
+  </main>
+  <footer><a href="https://0xpwnd69-py.github.io/">Field Notes by 0xPwnd</a><a href="https://github.com/0xpwnd69-py/basinroom/blob/main/README.md">Method and source</a></footer>
+</body>
+</html>
